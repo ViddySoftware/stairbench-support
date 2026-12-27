@@ -11,15 +11,61 @@ h1{font-size:2rem;margin:0 0 4px}
 .sub{color:#5b6675;margin-top:0}
 h2{font-size:1.2rem;margin-top:32px}
 a{color:#b7791f}
-footer{margin-top:48px;color:#5b6675;font-size:.9rem}</style>
+footer{margin-top:48px;color:#5b6675;font-size:.9rem}*{box-sizing:border-box}
+a{color:#8a570c}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
+form{background:#fff;border:1px solid #dce0e6;border-radius:12px;padding:24px}
+.field{margin-bottom:18px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.optional{font-weight:400;color:#5b6675}
+input,textarea{display:block;width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #7b8491;border-radius:8px;background:#fff;color:#1b2430}
+textarea{resize:vertical;min-height:140px}
+button{font:inherit;font-weight:600;min-height:48px;padding:12px 22px;border:0;border-radius:8px;background:#1b2430;color:#fff;cursor:pointer}
+button:hover{background:#334155}
+button:disabled{opacity:.65;cursor:wait}
+.note{font-size:.9rem;color:#4b5563}
+#form-status{margin:16px 0 0}
+#form-status.success,#form-status.error{padding:12px;border-radius:8px}
+#form-status.success{background:#e7f6ec;color:#14532d}
+#form-status.error{background:#fdecec;color:#991b1b}
+@media(max-width:480px){main{padding:28px 16px 48px}h1{font-size:1.75rem}form{padding:18px}button{width:100%}}
+</style>
 </head>
 <body>
 <main>
 <h1>StairBench Support</h1>
 <p class="sub">Stair stringer and carpentry calculator for iPhone and iPad.</p>
 
-<h2>Getting help</h2>
-<p>Questions, bug reports or feature requests are welcome. Open an issue on the <a href="https://github.com/ViddySoftware/stairbench-support/issues">StairBench issue tracker</a> and include your device, iOS version and the measurements you entered if something looks wrong. Issues are public, so please don’t include personal information.</p>
+<h2 id="contact">Contact support</h2>
+<p>Questions, bug reports or feature requests are welcome. Send a private message below. If something looks wrong, include your device and the measurements you entered.</p>
+
+<form id="contact-form" action="https://formsubmit.co/ajax/a74b48f9b0824495f6763f986c2a7e4d" method="POST" aria-describedby="contact-privacy">
+<input type="hidden" name="_subject" value="StairBench Support Request">
+<input type="hidden" name="_template" value="table">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<div class="field">
+<label for="name">Name</label>
+<input id="name" name="name" type="text" autocomplete="name" maxlength="100" required>
+</div>
+<div class="field">
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+</div>
+<div class="field">
+<label for="version">iOS / app version <span class="optional">(optional)</span></label>
+<input id="version" name="ios_app_version" type="text" maxlength="100" placeholder="e.g. iOS 26, StairBench 1.0">
+</div>
+<div class="field">
+<label for="message">Message</label>
+<textarea id="message" name="message" rows="6" maxlength="5000" required></textarea>
+</div>
+<p id="contact-privacy" class="note">Your email is used only to reply to your message. See our <a href="privacy.html">Privacy Policy</a>.</p>
+<button id="submit-button" type="submit">Send message</button>
+<p id="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
+<noscript><p class="note">Please enable JavaScript to use this contact form, or report a bug through the public issue tracker below.</p></noscript>
+</form>
+<p class="note">Prefer to report a bug publicly? Use the <a href="https://github.com/ViddySoftware/stairbench-support/issues">StairBench issue tracker</a>. Issues are public, so please don’t include personal information.</p>
 
 <h2>Common questions</h2>
 <h3>What is free and what is Pro?</h3>
@@ -39,5 +85,62 @@ footer{margin-top:48px;color:#5b6675;font-size:.9rem}</style>
 
 <footer>StairBench by Viddy Software</footer>
 </main>
+<script>
+(function () {
+  const form = document.getElementById('contact-form');
+  const button = document.getElementById('submit-button');
+  const status = document.getElementById('form-status');
+  let sending = false;
+
+  function show(message, type) {
+    status.textContent = message;
+    status.className = type || '';
+  }
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (sending) return;
+    if (form.elements._honey.value) {
+      form.reset();
+      show('Thanks! Your message has been sent.', 'success');
+      return;
+    }
+    const payload = Object.fromEntries(new FormData(form).entries());
+    payload.name = payload.name.trim();
+    payload.email = payload.email.trim();
+    payload.message = payload.message.trim();
+    if (!payload.name || !payload.email || !payload.message) {
+      show('Please enter your name, email address and message.', 'error');
+      return;
+    }
+    payload._replyto = payload.email;
+    sending = true;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    form.setAttribute('aria-busy', 'true');
+    show('Sending your message…', '');
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/a74b48f9b0824495f6763f986c2a7e4d', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok || !(result.success === true || result.success === 'true')) {
+        throw new Error('Submission failed');
+      }
+      form.reset();
+      show('Thanks! Your message has been sent. We’ll reply to the email address you provided.', 'success');
+    } catch (error) {
+      show('Your message could not be sent. Please try again later or use the public issue tracker below.', 'error');
+    } finally {
+      sending = false;
+      button.disabled = false;
+      button.textContent = 'Send message';
+      form.removeAttribute('aria-busy');
+    }
+  });
+})();
+</script>
 </body>
 </html>
